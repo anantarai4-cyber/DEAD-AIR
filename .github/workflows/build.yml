@@ -20,6 +20,7 @@ jobs:
       - name: Validate JavaScript syntax
         run: |
           node --check renderer3d.js
+          node --check mission1-three.js
           node --check game.js
           node --check sw.js
       - name: Verify browser entry files
@@ -27,10 +28,14 @@ jobs:
           test -s index.html
           test -s style.css
           test -s renderer3d.js
+          test -s mission1-three.js
+          test -s three-preview.html
+          test -s CREDITS.md
           test -s game.js
           test -s manifest.webmanifest
           test -s sw.js
           grep -q 'renderer3d.js' index.html
+          grep -q 'mission1-three.js' three-preview.html
           grep -q 'id="move-pad"' index.html
           grep -q 'id="touch-interact"' index.html
       - name: Verify nine campaign chapters remain in legacy game data
