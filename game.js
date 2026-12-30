@@ -16,7 +16,7 @@ const missions=[
 {name:'DEAD AIR',place:'THE SIGNAL CORE • BELOW BLACKRIDGE',brief:'Reach the core and choose what happens to the voices: release the evidence, silence the network, or take control.',goal:'Reach the signal core and make your choice.',voice:'Ethan. Whatever you choose, make it count.',layout:2,spawn:[2.5,7.5],enemy:[15.5,7.5],items:[['evidence',5.5,3.5,'Final evidence drive'],['switch',10.5,7.5,'Signal core controls'],['phone',14.5,10.5,'Lily’s final message'],['exit',17.5,2.5,'Core access lift']]}
 ];
 const palettes=[['#303b3a','#252e2e','#45433b'],['#3a3433','#272626','#554b46'],['#26363a','#1c292d','#34454a']];
-function resize(){const d=Math.min(devicePixelRatio||1,1.5);canvas.width=Math.floor(innerWidth*d);canvas.height=Math.floor(innerHeight*d);W=canvas.width;H=canvas.height;low.width=Math.min(640,Math.max(360,W>>1));low.height=Math.max(200,Math.round(low.width*H/W));g=low.getContext('2d',{alpha:false})}
+function resize(){const d=Math.min(devicePixelRatio||1,1.5);canvas.width=Math.floor(innerWidth*d);canvas.height=Math.floor(innerHeight*d);W=canvas.width;H=canvas.height;low.width=Math.min(960,Math.max(480,Math.floor(W*.78)));low.height=Math.max(200,Math.round(low.width*H/W));g=low.getContext('2d',{alpha:false})}
 addEventListener('resize',resize);resize();
 function audioStart(){try{audio=new(window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume()}catch(e){}}
 function tone(f=90,d=.12,type='sine',vol=.04){if(!audio)return;const o=audio.createOscillator(),v=audio.createGain();o.type=type;o.frequency.value=f;v.gain.setValueAtTime(vol,audio.currentTime);v.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d);o.connect(v);v.connect(audio.destination);o.start();o.stop(audio.currentTime+d)}
@@ -80,7 +80,17 @@ makeTex((x,y)=>{const s=stain(x,y),seam=x%32<1||y%32<1,bolt=(x%32-5)**2+(y%32-5)
 const floorTex=makeTex((x,y)=>{const e=x%32<1||y%32<1,p=((x>>5)+(y>>5))&1;return e?[30,32,30]:p?[88,86,76]:[70,70,64]});
 const ceilTex=makeTex((x,y)=>x%32<2||y%32<2?[38,40,40]:[66,68,66]);
 let fc=document.createElement('canvas'),fg=fc.getContext('2d'),fim=null;
-function lit(d,u,v){let l=.5/(1+d*d*.09);if(flash&&player.battery>0){const r=Math.hypot(u,v*.7),c=Math.max(0,Math.min(1,(.62-r)*2.6));l+=c*1.25*Math.max(0,1-d/10)*(player.battery<15&&Math.random()<.08?.2:1)}return Math.min(1.25,l)}
+function lit(d,u,v){
+ const ambient=.24/(1+d*d*.045),fog=Math.max(0,Math.min(.34,(d-7)/52));
+ let light=ambient;
+ if(flash&&player.battery>0){
+  const radius=Math.hypot(u*1.12,v*.78),beam=Math.pow(Math.max(0,1-radius/.67),2.15);
+  const hotspot=Math.pow(Math.max(0,1-radius/.19),4);
+  const flicker=player.battery<12?(0.91+Math.sin(elapsed*31)*.045):1;
+  light+=(beam*.95+hotspot*.24)*Math.max(0,1-d/13)*flicker;
+ }
+ return Math.min(1.22,light)*(1-fog*.32);
+}
 function drawPlanes(){const w=low.width>>1,h=low.height>>1;if(fc.width!==w||fc.height!==h||!fim){fc.width=w;fc.height=h;fim=fg.createImageData(w,h)}const o=fim.data,cs=Math.cos(player.a),sn=Math.sin(player.a),k=2*Math.tan(FOV/2),H2=h/2;for(let y=0;y<h;y++){const dy=Math.abs(y+.5-H2),d=.4*h/dy,tex=(y<H2?ceilTex:floorTex).data;for(let x=0;x<w;x++){const u=x/w-.5,wx=player.x+d*(cs-sn*u*k),wy=player.y+d*(sn+cs*u*k),t=(((wy*128&127)<<7)|(wx*128&127))*3,fx=wx-Math.floor(wx),fy=wy-Math.floor(wy),mx=Math.floor(wx),my=Math.floor(wy),ao=Math.min(1,fx<.3&&wallAt(mx-1,my)?.45+fx*1.8:1,fx>.7&&wallAt(mx+1,my)?.45+(1-fx)*1.8:1,fy<.3&&wallAt(mx,my-1)?.45+fy*1.8:1,fy>.7&&wallAt(mx,my+1)?.45+(1-fy)*1.8:1),l=lit(d,u,y/h-.5)*ao,i=(y*w+x)*4;o[i]=tex[t]*l*(1+l*.08);o[i+1]=tex[t+1]*l;o[i+2]=tex[t+2]*l*(1.12-l*.18);o[i+3]=255}}fg.putImageData(fim,0,0);g.drawImage(fc,0,0,low.width,low.height)}
 function project(s){const dx=s.x-player.x,dy=s.y-player.y,d=Math.hypot(dx,dy),a=angleDiff(Math.atan2(dy,dx),player.a);if(Math.abs(a)>FOV*.85||d<.12)return null;return{x:(.5+Math.tan(a)/(2*Math.tan(FOV/2)))*low.width,scale:low.height/(d*Math.cos(a)),d}}
 const glow={fuse:'#ffb347',switch:'#ff5d4a',phone:'#e8423a',key:'#ffd84d',evidence:'#7fd8ff',note:'#e8e0c0',medkit:'#6dff8a',battery:'#b4ff5a',exit:'#5affc8'};
@@ -106,7 +116,11 @@ for(let i=0;i<40;i++){const px=((i*97.3+elapsed*(4+i%5))%w),py=((i*53.9+Math.sin
 for(const p of particles){g.globalAlpha=Math.max(0,p.life)*.45;g.fillStyle=p.color;g.fillRect(p.x*w,p.y*h,p.size,p.size)}g.globalAlpha=1;
 const vg=g.createRadialGradient(w/2,h/2,h*.25,w/2,h/2,w*.62);vg.addColorStop(0,'#00000000');vg.addColorStop(1,'#000000d0');g.fillStyle=vg;g.fillRect(0,0,w,h);
 if(enemy){const d=Math.hypot(enemy.x-player.x,enemy.y-player.y);if(d<5){g.fillStyle='rgba(120,0,0,'+(5-d)/18*(1+Math.sin(elapsed*7)*.3)+')';g.fillRect(0,0,w,h)}}
-ctx.imageSmoothingEnabled=true;ctx.save();if(shake>0){ctx.translate((Math.random()-.5)*shake*20,(Math.random()-.5)*shake*15);shake=Math.max(0,shake-.02)}const moving=running&&!paused&&(keys.KeyW||keys.KeyS||keys.KeyA||keys.KeyD),bob=moving?Math.sin(elapsed*(keys.ShiftLeft?13:8.5))*H*.006:0;ctx.drawImage(low,-W*.01,bob-H*.01,W*1.02,H*1.02);ctx.restore()}
+ctx.imageSmoothingEnabled=true;ctx.save();if(shake>0){ctx.translate((Math.random()-.5)*shake*20,(Math.random()-.5)*shake*15);shake=Math.max(0,shake-.02)}const moving=running&&!paused&&(keys.KeyW||keys.KeyS||keys.KeyA||keys.KeyD||Math.abs(mobileMove?.x||0)>.08||Math.abs(mobileMove?.y||0)>.08),bob=moving?Math.sin(elapsed*(keys.ShiftLeft?13:8.5))*H*.004:0;
+ ctx.drawImage(low,-W*.005,bob-H*.005,W*1.01,H*1.01);
+ // Subtle lens bloom around the flashlight hotspot and cinematic exposure falloff.
+ if(flash&&player.battery>0){const glow=ctx.createRadialGradient(W*.5,H*.49,0,W*.5,H*.49,W*.34);glow.addColorStop(0,'rgba(210,224,207,.045)');glow.addColorStop(.42,'rgba(158,181,169,.018)');glow.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=glow;ctx.fillRect(0,0,W,H)}
+ ctx.restore()}
 function toggleInventory(){showInventory=!showInventory;let box=$('inventory-panel');if(!box){box=document.createElement('div');box.id='inventory-panel';box.style.cssText='position:absolute;z-index:9;left:50%;top:50%;transform:translate(-50%,-50%);background:#050909ed;border:1px solid #75827a;padding:22px 30px;color:#e5e9e5;font:14px monospace;line-height:2;min-width:260px;text-align:left;pointer-events:none';$('game-shell').appendChild(box)}box.innerHTML='<b>FIELD INVENTORY</b><br>Evidence: '+inventory.evidence+'<br>Keys/cards: '+inventory.keys+'<br>Fuses: '+inventory.fuses+'<br>Medkits: '+inventory.medkits+' (H to use)<br>Ammo: '+inventory.ammo+'<br>Stamina: '+Math.round(player.stamina)+'%';box.style.display=showInventory?'block':'none'}
 function useMedkit(){if(inventory.medkits>0&&player.hp<100){inventory.medkits--;player.hp=Math.min(100,player.hp+45);note('You patch yourself up.');tone(520,.12,'sine',.03)}}
 $('start').onclick=start;$('again').onclick=start;$('continue').onclick=continueGame;try{if(localStorage.getItem('deadAirSave'))$('continue').classList.remove('hidden')}catch(e){}$('resume').onclick=()=>{paused=false;running=true;$('pause').classList.add('hidden');canvas.requestPointerLock?.()};$('restart').onclick=start;$('touch-interact').onclick=interact;
