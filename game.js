@@ -27,7 +27,7 @@ function makeWorld(level=0){
   sprites.push({x:10.5,y:4.5,type:'pump',scale:1.5});
   setObjective('Find a spare fuse in the back storage room.');
  }else if(level===1){
-  add(9.5,2.5,'key','Storage key');add(15.5,11.5,'phone','Wall telephone');add(17.5,2.5,'exit','Street door');
+  add(9.5,2.5,'key','Storage key');add(17.5,11.5,'phone','Wall telephone');add(17.5,2.5,'exit','Street door');
   sprites.push({x:10.5,y:7.5,type:'shadow'});
   setObjective('Search the silent district for the house key.');
  }else{
@@ -93,8 +93,8 @@ function lineBlocked(x,y){let dx=x-player.x,dy=y-player.y,n=Math.ceil(Math.hypot
 function interact(){if(!interactTarget)return;let it=interactTarget;tone(420,.07,'sine',.03);
  if(it.type==='fuse'){flags.fuse=true;it.used=true;note('A spare fuse. Someone left in a hurry.');setObjective('Find the generator and restore the power.')}
  else if(it.type==='switch'){if(!flags.fuse){note('The fuse box is dead. It needs a replacement.');return}flags.power=true;it.used=true;note('POWER RESTORED. The lights flicker awake.');say('...hello? Is anyone there?',3);sprites.push({x:13.5,y:6.5,type:'shadow'});setTimeout(()=>{if(running&&!ended){enemy={x:13.5,y:6.5,alert:false,lastX:player.x,lastY:player.y};note('A shape moves beyond the shelves.');setObjective('Find the telephone. Someone is trying to reach you.');tone(32,.7,'sawtooth',.1)}},1700)}
- else if(it.type==='phone'){if(!flags.power){note('The line is dead. No power.');return}flags.phone=true;it.used=true;say('ETHAN... don’t let it hear you breathing.',4);note('LILY: "You came back. You should not have come back."');setObjective('Get out through the rear exit. Do not let it catch you.');if(!enemy)enemy={x:13.5,y:6.5,alert:true,lastX:player.x,lastY:player.y};else enemy.alert=true;noise=1}
- else if(it.type==='exit'){if(!flags.phone&&chapter===0){note('Not yet. The phone keeps ringing.');return}it.used=true;if(chapter===0){chapter=1;note('BLACKRIDGE — THE SILENT DISTRICT');say('The voice came from somewhere in town.',4);makeWorld(1)}else if(chapter===1){chapter=2;note('SERVICE TUNNELS — PROJECT ECHO');makeWorld(2)}else finish(true)}
+ else if(it.type==='phone'){if(!flags.power&&chapter===0){note('The line is dead. No power.');return}flags.phone=true;it.used=true;say('ETHAN... don’t let it hear you breathing.',4);note('LILY: "You came back. You should not have come back."');setObjective('Get out through the rear exit. Do not let it catch you.');if(!enemy)enemy={x:13.5,y:6.5,alert:true,lastX:player.x,lastY:player.y};else enemy.alert=true;noise=1}
+ else if(it.type==='exit'){if(!flags.phone&&chapter===0){note('Not yet. The phone keeps ringing.');return}if(chapter===1&&!flags.key){note('The door is locked. Find the brass key.');return}it.used=true;if(chapter===0){chapter=1;note('BLACKRIDGE — THE SILENT DISTRICT');say('The voice came from somewhere in town.',4);makeWorld(1)}else if(chapter===1){chapter=2;note('SERVICE TUNNELS — PROJECT ECHO');makeWorld(2)}else finish(true)}
  else if(it.type==='key'){flags.key=true;it.used=true;note('A brass key. The tag reads 04.');setObjective('Find the telephone and follow the voice.')}
  else if(it.type==='note'){it.used=true;note('“PROJECT ECHO — VOICE RESPONSE TRIALS. DO NOT USE LIVE SUBJECT RECORDINGS.”');}
 }
