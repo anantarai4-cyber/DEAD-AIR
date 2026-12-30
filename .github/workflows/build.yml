@@ -13,7 +13,7 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v4
-      - name: Set up Java 17
+      - name: Set up Java 17 build tools
         uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -21,22 +21,24 @@ jobs:
           cache: maven
       - name: Build game
         run: mvn --batch-mode clean package
-      - name: Collect runtime libraries
-        run: mvn --batch-mode dependency:copy-dependencies -DoutputDirectory=dist/lib
-      - name: Assemble Windows game folder
+      - name: Collect game libraries
         shell: pwsh
         run: |
-          New-Item -ItemType Directory -Force dist | Out-Null
+          New-Item -ItemType Directory -Force dist/lib | Out-Null
           Copy-Item target/dead-air-0.1.0.jar dist/DEAD-AIR.jar
-          Copy-Item run.bat dist/run.bat
+          mvn --batch-mode dependency:copy-dependencies "-DoutputDirectory=dist/lib"
+      - name: Bundle Java runtime into Windows app
+        shell: pwsh
+        run: |
+          jpackage --type app-image --name "DEAD AIR" --input dist --main-jar DEAD-AIR.jar --main-class com.deadair.DeadAir --class-path "lib/*" --dest packaged --java-options "-Xms512m" --java-options "-Xmx3g"
           @"
           DEAD AIR - The First Night
           -------------------------
-          Double-click run.bat to start the game.
-          Java 17 or newer is required.
-          "@ | Set-Content dist/READ-ME-FIRST.txt
-          Compress-Archive -Path dist/* -DestinationPath DEAD-AIR-Windows.zip -Force
-      - name: Upload playable Windows package
+          Double-click DEAD AIR.exe to launch the game.
+          A Java runtime is included. You do not need to install Java separately.
+          "@ | Set-Content "packaged/DEAD AIR/READ-ME-FIRST.txt"
+          Compress-Archive -Path "packaged/DEAD AIR/*" -DestinationPath DEAD-AIR-Windows.zip -Force
+      - name: Upload self-contained Windows game
         uses: actions/upload-artifact@v4
         with:
           name: DEAD-AIR-Windows
