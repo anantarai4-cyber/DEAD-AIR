@@ -24,13 +24,15 @@ jobs:
       - name: Collect game libraries
         shell: pwsh
         run: |
+          $ErrorActionPreference = 'Stop'
           New-Item -ItemType Directory -Force dist/lib | Out-Null
           Copy-Item target/dead-air-0.1.0.jar dist/DEAD-AIR.jar
           mvn --batch-mode dependency:copy-dependencies "-DoutputDirectory=dist/lib"
       - name: Bundle Java runtime into Windows app
         shell: pwsh
         run: |
-          jpackage --type app-image --name "DEAD AIR" --input dist --main-jar DEAD-AIR.jar --main-class com.deadair.DeadAir --class-path "lib/*" --dest packaged --java-options "-Xms512m" --java-options "-Xmx3g"
+          $ErrorActionPreference = 'Stop'
+          jpackage --type app-image --name "DEAD AIR" --input dist --main-jar DEAD-AIR.jar --main-class com.deadair.DeadAir --dest packaged --java-options "-Xms512m" --java-options "-Xmx3g"
           @"
           DEAD AIR - The First Night
           -------------------------
