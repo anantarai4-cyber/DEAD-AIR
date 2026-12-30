@@ -108,7 +108,7 @@ public class DeadAir extends SimpleApplication implements ActionListener {
         addBox("Front sign", new Vector3f(0, 6.0f, 0.1f), new Vector3f(5.5f, 0.35f, 0.25f), pumpRed);
         addBox("Left window", new Vector3f(-5.5f, 3.0f, -0.1f), new Vector3f(3.4f, 1.8f, 0.12f), glass);
         addBox("Right window", new Vector3f(5.5f, 3.0f, -0.1f), new Vector3f(3.4f, 1.8f, 0.12f), glass);
-        addBox("Door frame", new Vector3f(0, 2.6f, -0.05f), new Vector3f(1.25f, 2.6f, 0.2f), darkMetal);
+        // Leave the centre open so the player can enter the shop.\n        addBox("Door left jamb", new Vector3f(-1.35f, 2.6f, -0.05f), new Vector3f(0.12f, 2.6f, 0.2f), darkMetal);\n        addBox("Door right jamb", new Vector3f(1.35f, 2.6f, -0.05f), new Vector3f(0.12f, 2.6f, 0.2f), darkMetal);\n        addBox("Door lintel", new Vector3f(0, 5.15f, -0.05f), new Vector3f(1.35f, 0.15f, 0.2f), darkMetal);
         addBox("Fuel pump 1", new Vector3f(-4, 1.2f, 5), new Vector3f(0.65f, 1.2f, 0.65f), pumpRed);
         addBox("Fuel pump 2", new Vector3f(4, 1.2f, 5), new Vector3f(0.65f, 1.2f, 0.65f), pumpRed);
         addBox("Abandoned car", new Vector3f(13, 1.1f, 8), new Vector3f(2.2f, 1.1f, 4.1f), darkMetal);
@@ -247,7 +247,7 @@ public class DeadAir extends SimpleApplication implements ActionListener {
 
     private boolean isAtCounterHideSpot() {
         Vector3f p = cam.getLocation();
-        return Math.abs(p.x) < 4.8f && p.z > -8.9f && p.z < -7.1f;
+        return Math.abs(p.x) < 4.0f && p.z > -13.0f && p.z < -10.8f;
     }
 
     private void refreshHud() {
