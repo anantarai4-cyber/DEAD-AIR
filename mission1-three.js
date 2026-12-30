@@ -2,8 +2,6 @@ import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
-import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
-import { FilmShader } from 'three/addons/shaders/FilmShader.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 
 const $=id=>document.getElementById(id),stage=$('stage');
@@ -57,7 +55,7 @@ if(type==='exit'){const door=box(g,0,1.45,0,1.3,2.9,.16,wood);const doorIndex=oc
 g.userData={type,name,baseY:y};const light=new THREE.PointLight(type==='phone'?0xff463b:0xffc47a,type==='phone'?1.2:.5,2);light.position.set(0,1,0);g.add(light);state.items.push(g);return g}
 function buildProps(){// storage racks, stock, counter telephone, fuse, note, generator and rear exit
 for(let z=-5.3;z<=-1.8;z+=1.5){box(scene,-6.2,1.65,z,2.7,3.2,.18,metal);for(let y of [.55,1.45,2.35]){box(scene,-6.2,y,z+.18,2.7,.08,.55,wood);for(let i=0;i<5;i++)box(scene,-7.2+i*.5,y+.22,z+.18,.22,.36,.28,paint)}}
-addItem('fuse','Spare fuse',-6.1,.35,-3.8);addItem('generator','Generator switch',6.3,0,-4.8);addItem('phone','Desk telephone',2.1,2.05,-.25);addItem('note','Water-stained note',-1.5,1.95,-.8);addItem('exit','Rear exit',0,0,-6.1);
+addItem('fuse','Spare fuse',-6.1,.35,-3.8);addItem('generator','Generator switch',6.3,0,-3.7);addItem('phone','Desk telephone',2.1,2.05,-.25);addItem('note','Water-stained note',-1.5,1.95,-.8);addItem('exit','Rear exit',0,0,-6.1);
 // ceiling lights and an old fluorescent fixture
 const fixture=box(scene,0,4.35,-1.3,3.2,.12,.35,emissive,false);const warm=new THREE.PointLight(0xffbd82,20,12,1.7);warm.position.set(0,3.9,-1.2);scene.add(warm);
 }
@@ -70,7 +68,7 @@ const flashTarget=new THREE.Object3D();flashTarget.position.set(0,0,-1);camera.a
 beam=new THREE.Mesh(new THREE.ConeGeometry(3.2,18,32,1,true),new THREE.MeshBasicMaterial({color:0xc6d9e5,transparent:true,opacity:.045,depthWrite:false,side:THREE.DoubleSide}));beam.rotation.x=-Math.PI/2;beam.position.set(0,0,-9);camera.add(beam);
 createRoom();buildProps();createEnemy();createRain();
 renderer=new THREE.WebGLRenderer({antialias:quality!=='low',powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio||1,quality==='high'?1.7:1.25));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=quality!=='low';renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;stage.appendChild(renderer.domElement);
-composer=new EffectComposer(renderer);composer.addPass(new RenderPass(scene,camera));bloom=new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.42,.35,.83);composer.addPass(bloom);film=new ShaderPass(FilmShader);film.uniforms.grayscale.value=0;film.uniforms.nIntensity.value=.12;film.uniforms.sIntensity.value=0;composer.addPass(film);applyQuality(quality);
+composer=new EffectComposer(renderer);composer.addPass(new RenderPass(scene,camera));bloom=new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.42,.35,.83);composer.addPass(bloom);applyQuality(quality);
 }
 function createRain(){const count=quality==='low'?450:quality==='high'?1800:1000;const p=new Float32Array(count*3);for(let i=0;i<count;i++){p[i*3]=rand(-24,24);p[i*3+1]=rand(0,18);p[i*3+2]=rand(-25,24)}rainGeo=new THREE.BufferGeometry();rainGeo.setAttribute('position',new THREE.BufferAttribute(p,3));rainMat=new THREE.PointsMaterial({color:0x9fb9c7,size:.035,transparent:true,opacity:.48,depthWrite:false});rainPoints=new THREE.Points(rainGeo,rainMat);scene.add(rainPoints);rain={count};}
 function applyQuality(q){quality=q;const cfg={low:{ratio:1,shadow:false,bloom:.22,rain:450},medium:{ratio:1.25,shadow:true,bloom:.36,rain:1000},high:{ratio:1.7,shadow:true,bloom:.48,rain:1800}}[q];renderer.setPixelRatio(Math.min(devicePixelRatio||1,cfg.ratio));renderer.shadowMap.enabled=cfg.shadow;renderer.setSize(innerWidth,innerHeight);if(bloom)bloom.strength=cfg.bloom;if(rainGeo&&rain.count!==cfg.rain){scene.remove(rainPoints);rainGeo.dispose();rainMat.dispose();createRain()} }
