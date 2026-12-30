@@ -1,0 +1,7 @@
+{
+  "name": "dead-air-threejs-preview",
+  "private": true,
+  "type": "module",
+  "scripts": {"test:browser": "node tests/mission1-smoke.mjs"},
+  "devDependencies": {"playwright": "^1.57.0"}
+}
