@@ -62,3 +62,8 @@ This is an intentionally lightweight browser game. Its pseudo-3D renderer uses p
 ## Development checks
 
 GitHub Actions runs JavaScript syntax validation and verifies the browser entry files on every push. runs JavaScript syntax validation and verifies the browser entry files on every push.
+
+
+## Experimental Three.js preview
+
+Mission 1 is also available as a separate Three.js gas-station preview on GitHub Pages: https://anantarai4-cyber.github.io/DEAD-AIR/three-preview.html. This is an isolated preview route; the default campaign page remains on the existing renderer until the new version is approved. The preview uses the Three.js MIT-licensed runtime from jsDelivr and procedurally generated game assets. See [CREDITS.md](CREDITS.md) for details.
