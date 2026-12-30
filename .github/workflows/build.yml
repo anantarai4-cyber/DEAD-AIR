@@ -1,10 +1,10 @@
-name: Build DEAD AIR
+name: Validate DEAD AIR browser game
 
 on:
   push:
-    branches: [ "main" ]
+    branches: ["main"]
   pull_request:
-    branches: [ "main" ]
+    branches: ["main"]
   workflow_dispatch:
 
 jobs:
@@ -13,47 +13,18 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v4
-      - name: Validate browser game JavaScript
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate JavaScript syntax
         run: node --check game.js
       - name: Verify browser entry files
-        run: test -s index.html && test -s style.css && test -s game.js
-
-  windows-build:
-    runs-on: windows-latest
-    steps:
-      - name: Check out source
-        uses: actions/checkout@v4
-      - name: Set up Java 17 build tools
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: "17"
-          cache: maven
-      - name: Build game
-        run: mvn --batch-mode clean package
-      - name: Collect game libraries
-        shell: pwsh
         run: |
-          $ErrorActionPreference = 'Stop'
-          New-Item -ItemType Directory -Force dist/lib | Out-Null
-          Copy-Item target/dead-air-0.1.0.jar dist/DEAD-AIR.jar
-          mvn --batch-mode dependency:copy-dependencies "-DoutputDirectory=dist/lib"
-      - name: Bundle Java runtime into Windows app
-        shell: pwsh
+          test -s index.html
+          test -s style.css
+          test -s game.js
+      - name: Verify nine campaign chapters
         run: |
-          $ErrorActionPreference = 'Stop'
-          jpackage --type app-image --name "DEAD AIR" --input dist --main-jar DEAD-AIR.jar --main-class com.deadair.DeadAir --dest packaged --java-options "-Xms512m" --java-options "-Xmx3g"
-          @"
-          DEAD AIR - The First Night
-          -------------------------
-          Double-click DEAD AIR.exe to launch the game.
-          A Java runtime is included. You do not need to install Java separately.
-          "@ | Set-Content "packaged/DEAD AIR/READ-ME-FIRST.txt"
-          Compress-Archive -Path "packaged/DEAD AIR/*" -DestinationPath DEAD-AIR-Windows.zip -Force
-      - name: Upload self-contained Windows game
-        uses: actions/upload-artifact@v4
-        with:
-          name: DEAD-AIR-Windows
-          path: DEAD-AIR-Windows.zip
-          if-no-files-found: error
-          retention-days: 30
+          test "$(grep -o "name:'" game.js | wc -l)" -ge 9
+          grep -q "DEAD AIR" index.html
