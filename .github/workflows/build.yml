@@ -5,10 +5,11 @@ on:
     branches: [ "main" ]
   pull_request:
     branches: [ "main" ]
+  workflow_dispatch:
 
 jobs:
-  compile:
-    runs-on: ubuntu-latest
+  windows-build:
+    runs-on: windows-latest
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -18,5 +19,27 @@ jobs:
           distribution: temurin
           java-version: "17"
           cache: maven
-      - name: Compile project
-        run: mvn --batch-mode clean compile
+      - name: Build game
+        run: mvn --batch-mode clean package
+      - name: Collect runtime libraries
+        run: mvn --batch-mode dependency:copy-dependencies -DoutputDirectory=dist/lib
+      - name: Assemble Windows game folder
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Copy-Item target/dead-air-0.1.0.jar dist/DEAD-AIR.jar
+          Copy-Item run.bat dist/run.bat
+          @"
+          DEAD AIR - The First Night
+          -------------------------
+          Double-click run.bat to start the game.
+          Java 17 or newer is required.
+          "@ | Set-Content dist/READ-ME-FIRST.txt
+          Compress-Archive -Path dist/* -DestinationPath DEAD-AIR-Windows.zip -Force
+      - name: Upload playable Windows package
+        uses: actions/upload-artifact@v4
+        with:
+          name: DEAD-AIR-Windows
+          path: DEAD-AIR-Windows.zip
+          if-no-files-found: error
+          retention-days: 30
