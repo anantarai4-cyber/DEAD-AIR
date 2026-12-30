@@ -31,13 +31,13 @@ const windowMat=glass;box(scene,-5.7,2.45,6.16,3.5,1.5,.08,windowMat,false);box(
 for(const x of [-7.4,-4,-1,2,5,7.4]){box(scene,x,4.65,0,.12,.16,12,metal,false)}
 // exterior canopy, sign and gas pumps
 box(scene,0,4.5,9,17,.28,5,paint);for(const x of [-7.5,7.5])cylinder(scene,x,2.2,9,.14,.18,4.4,metal,12);
-textSign(scene,'BLACKRIDGE GAS',0,5.2,9.2,5,.7);for(const x of [-6,6]){const canopyLamp=new THREE.PointLight(0xffc17d,3.2,12,2);canopyLamp.position.set(x,4.05,9);scene.add(canopyLamp);flickerLights.push(canopyLamp);}
+textSign(scene,'BLACKRIDGE GAS',0,5.2,9.2,5,.7);for(const x of [-6,6]){const canopyLamp=new THREE.PointLight(0xffc17d,3.2,12,2);canopyLamp.position.set(x,4.05,9);canopyLamp.userData.base=3.2;scene.add(canopyLamp);flickerLights.push(canopyLamp);}
 for(const x of [-4.5,0,4.5]){box(scene,x,1.15,11.3,1.05,2.2,.9,pumpPaint);box(scene,x,2.35,11.3,1.12,.2,1,metal);box(scene,x,1.45,10.82,.72,.52,.06,glass,false);box(scene,x,1.15,10.78,.22,.18,.08,emissive,false);box(scene,x,.42,10.82,1.02,.22,.08,redPaint,false);box(scene,x,1.82,10.78,.55,.07,.08,metal,false);const hose=cylinder(scene,x+.48,1.1,11.2,.035,.035,1.3,rubber,8);hose.rotation.z=.8;box(scene,x,2.55,11.3,.75,.18,.6,metal);}
 for(let x=-7;x<=7;x+=1.5){box(scene,x,.09,12.9,.95,.14,1.1,concrete,false)}
 // counter and shelving
 box(scene,1.6,.72,-.3,3.7,1.15,1.1,wood);box(scene,1.6,1.34,-.3,3.8,.12,1.15,metal);
 for(let z of [-4.9,-2.4]){box(scene,-6.3,1.6,z,2.8,3.2,.3,metal);for(let y of [.7,1.5,2.3]){box(scene,-6.3,y,z+.12,2.8,.1,.5,wood);for(let i=0;i<5;i++)box(scene,-7.3+i*.5,y+.23,z+.12,.22,.38,.28,new THREE.MeshStandardMaterial({color:[0x78826e,0x8a7560,0x596a75,0x8a8a7a,0x655a4f][i],roughness:.7}));}}
-for(let x=-7;x<=7;x+=3.5){const lamp=new THREE.PointLight(0xffc17d,1.35,8,2);lamp.position.set(x,4.05,-1.5);lamp.castShadow=false;scene.add(lamp);lamp.userData.base=18;lamp.userData.flicker=true;flickerLights.push(lamp)}
+for(let x=-7;x<=7;x+=3.5){const lamp=new THREE.PointLight(0xffc17d,1.35,8,2);lamp.position.set(x,4.05,-1.5);lamp.castShadow=false;scene.add(lamp);lamp.userData.base=1.35;lamp.userData.flicker=true;flickerLights.push(lamp)}
 // office/storage fixtures
 box(scene,-6.1,.55,-3.7,1.3,1.1,1.2,metal);box(scene,-6.1,1.2,-3.7,1.5,.15,1.3,paint);
 box(scene,6.3,.55,-7.4,1.5,1.1,1.2,metal);box(scene,6.3,1.2,-7.4,1.6,.18,1.3,paint);
