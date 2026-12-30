@@ -11,7 +11,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Validate JavaScript syntax\n        run: |\n          node --check mission1-three.js\n          node --check tests/mission1-smoke.mjs\n      - name: Install browser test dependency
+      - name: Validate JavaScript syntax
+        run: |
+          node --check mission1-three.js
+          node --check tests/mission1-smoke.mjs
+      - name: Install browser test dependency
         run: npm install --no-audit --no-fund
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
