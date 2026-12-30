@@ -54,4 +54,4 @@ This is an intentionally lightweight browser game. Its pseudo-3D renderer uses p
 
 ## Development checks
 
-GitHub Actions runs JavaScript syntax validation and verifies the browser entry files on every push.
+GitHub Actions runs JavaScript syntax validation and verifies the browser entry files on every push. runs JavaScript syntax validation and verifies the browser entry files on every push.
