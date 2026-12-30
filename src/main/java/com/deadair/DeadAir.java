@@ -1,0 +1,180 @@
+package com.deadair;
+
+import com.jme3.app.SimpleApplication;
+import com.jme3.input.KeyInput;
+import com.jme3.input.controls.ActionListener;
+import com.jme3.input.controls.KeyTrigger;
+import com.jme3.light.AmbientLight;
+import com.jme3.light.DirectionalLight;
+import com.jme3.light.SpotLight;
+import com.jme3.material.Material;
+import com.jme3.math.ColorRGBA;
+import com.jme3.math.Vector3f;
+import com.jme3.post.FilterPostProcessor;
+import com.jme3.post.filters.FogFilter;
+import com.jme3.scene.Geometry;
+import com.jme3.scene.shape.Box;
+import com.jme3.system.AppSettings;
+
+/**
+ * DEAD AIR: THE FIRST NIGHT
+ * A small, asset-free first-person horror prototype.
+ * Controls: WASD move, mouse look, Shift sprint, F toggle flashlight, Esc exit.
+ */
+public class DeadAir extends SimpleApplication implements ActionListener {
+    private SpotLight flashlight;
+    private boolean flashlightOn = true;
+    private float battery = 100f;
+    private float walkSpeed = 4.0f;
+    private float sprintSpeed = 7.0f;
+
+    public static void main(String[] args) {
+        DeadAir app = new DeadAir();
+        AppSettings settings = new AppSettings(true);
+        settings.setTitle("DEAD AIR - The First Night");
+        settings.setResolution(1280, 720);
+        settings.setVSync(true);
+        settings.setSamples(0); // keep GPU load low for an 8 GB RAM PC
+        app.setSettings(settings);
+        app.setShowSettings(false);
+        app.start();
+    }
+
+    @Override
+    public void simpleInitApp() {
+        viewPort.setBackgroundColor(new ColorRGBA(0.012f, 0.018f, 0.025f, 1f));
+        flyCam.setMoveSpeed(walkSpeed);
+        flyCam.setDragToRotate(false);
+        flyCam.setEnabled(true);
+        cam.setLocation(new Vector3f(0, 1.7f, 10));
+        cam.setFrustumFar(180f);
+
+        addLighting();
+        buildGasStationScene();
+        addFog();
+        addFlashlight();
+        setupInput();
+
+        guiFont = assetManager.loadFont("Interface/Fonts/Default.fnt");
+        guiNode.detachAllChildren();
+        com.jme3.font.BitmapText hud = new com.jme3.font.BitmapText(guiFont);
+        hud.setSize(guiFont.getCharSet().getRenderedSize() * 1.15f);
+        hud.setColor(new ColorRGBA(0.8f, 0.85f, 0.9f, 0.9f));
+        hud.setText("DEAD AIR  |  BLACKRIDGE, 02:17 AM\nWASD: Move   Mouse: Look   Shift: Sprint   F: Flashlight");
+        hud.setLocalTranslation(18, cam.getHeight() - 18, 0);
+        guiNode.attachChild(hud);
+    }
+
+    private void addLighting() {
+        AmbientLight ambient = new AmbientLight();
+        ambient.setColor(new ColorRGBA(0.12f, 0.14f, 0.18f, 1f));
+        rootNode.addLight(ambient);
+
+        DirectionalLight moon = new DirectionalLight();
+        moon.setDirection(new Vector3f(-0.3f, -1f, -0.25f).normalizeLocal());
+        moon.setColor(new ColorRGBA(0.22f, 0.27f, 0.38f, 1f));
+        rootNode.addLight(moon);
+    }
+
+    private void buildGasStationScene() {
+        Material ground = material(new ColorRGBA(0.055f, 0.065f, 0.07f, 1f));
+        Material concrete = material(new ColorRGBA(0.12f, 0.13f, 0.14f, 1f));
+        Material darkMetal = material(new ColorRGBA(0.035f, 0.045f, 0.05f, 1f));
+        Material glass = material(new ColorRGBA(0.10f, 0.16f, 0.18f, 1f));
+        Material pumpRed = material(new ColorRGBA(0.35f, 0.045f, 0.035f, 1f));
+
+        addBox("Wet asphalt", new Vector3f(0, -0.25f, 0), new Vector3f(45, 0.25f, 45), ground);
+
+        // Small gas-station shop: front faces the player.
+        addBox("Shop back wall", new Vector3f(0, 3.2f, -18), new Vector3f(10, 3.2f, 0.35f), concrete);
+        addBox("Shop left wall", new Vector3f(-10, 3.2f, -9), new Vector3f(0.35f, 3.2f, 9), concrete);
+        addBox("Shop right wall", new Vector3f(10, 3.2f, -9), new Vector3f(0.35f, 3.2f, 9), concrete);
+        addBox("Shop roof", new Vector3f(0, 6.5f, -9), new Vector3f(10.4f, 0.35f, 9.4f), darkMetal);
+        addBox("Front sign", new Vector3f(0, 6.0f, 0.1f), new Vector3f(5.5f, 0.35f, 0.25f), pumpRed);
+
+        // Front window panels and central doorway.
+        addBox("Left window", new Vector3f(-5.5f, 3.0f, -0.1f), new Vector3f(3.4f, 1.8f, 0.12f), glass);
+        addBox("Right window", new Vector3f(5.5f, 3.0f, -0.1f), new Vector3f(3.4f, 1.8f, 0.12f), glass);
+        addBox("Door frame", new Vector3f(0, 2.6f, -0.05f), new Vector3f(1.25f, 2.6f, 0.2f), darkMetal);
+
+        // Fuel pumps and scattered roadside props.
+        addBox("Fuel pump 1", new Vector3f(-4, 1.2f, 5), new Vector3f(0.65f, 1.2f, 0.65f), pumpRed);
+        addBox("Fuel pump 2", new Vector3f(4, 1.2f, 5), new Vector3f(0.65f, 1.2f, 0.65f), pumpRed);
+        addBox("Abandoned car", new Vector3f(13, 1.1f, 8), new Vector3f(2.2f, 1.1f, 4.1f), darkMetal);
+        addBox("Roadside barrier", new Vector3f(-16, 0.7f, -4), new Vector3f(0.25f, 0.7f, 8), concrete);
+
+        // Silhouettes of trees/buildings create a horizon without expensive assets.
+        for (int i = 0; i < 12; i++) {
+            float x = -34 + i * 6.2f;
+            float z = -30 - (i % 3) * 5;
+            addBox("Distant silhouette " + i, new Vector3f(x, 5, z),
+                    new Vector3f(1.4f, 5 + (i % 4), 1.4f), darkMetal);
+        }
+    }
+
+    private Material material(ColorRGBA color) {
+        Material m = new Material(assetManager, "Common/MatDefs/Light/Lighting.j3md");
+        m.setBoolean("UseMaterialColors", true);
+        m.setColor("Diffuse", color);
+        m.setColor("Ambient", color.mult(0.35f));
+        m.setColor("Specular", ColorRGBA.Black);
+        m.setFloat("Shininess", 2f);
+        return m;
+    }
+
+    private void addBox(String name, Vector3f location, Vector3f halfExtents, Material mat) {
+        Geometry geometry = new Geometry(name, new Box(halfExtents.x, halfExtents.y, halfExtents.z));
+        geometry.setMaterial(mat);
+        geometry.setLocalTranslation(location);
+        rootNode.attachChild(geometry);
+    }
+
+    private void addFog() {
+        FilterPostProcessor fpp = new FilterPostProcessor(assetManager);
+        FogFilter fog = new FogFilter();
+        fog.setFogColor(new ColorRGBA(0.035f, 0.045f, 0.06f, 1f));
+        fog.setFogDistance(45f);
+        fog.setFogDensity(1.6f);
+        fpp.addFilter(fog);
+        viewPort.addProcessor(fpp);
+    }
+
+    private void addFlashlight() {
+        flashlight = new SpotLight();
+        flashlight.setColor(new ColorRGBA(1f, 0.92f, 0.78f, 1f));
+        flashlight.setSpotRange(28f);
+        flashlight.setSpotInnerAngle(14f * (float)Math.PI / 180f);
+        flashlight.setSpotOuterAngle(24f * (float)Math.PI / 180f);
+        flashlight.setPosition(cam.getLocation());
+        flashlight.setDirection(cam.getDirection());
+        rootNode.addLight(flashlight);
+    }
+
+    private void setupInput() {
+        inputManager.addMapping("ToggleFlashlight", new KeyTrigger(KeyInput.KEY_F));
+        inputManager.addMapping("Sprint", new KeyTrigger(KeyInput.KEY_LSHIFT));
+        inputManager.addListener(this, "ToggleFlashlight", "Sprint");
+    }
+
+    @Override
+    public void simpleUpdate(float tpf) {
+        if (flashlight != null) {
+            flashlight.setPosition(cam.getLocation());
+            flashlight.setDirection(cam.getDirection());
+            if (flashlightOn && battery > 0f) {
+                battery = Math.max(0f, battery - tpf * 0.35f);
+            }
+            if (battery <= 0f) flashlightOn = false;
+            flashlight.setEnabled(flashlightOn);
+        }
+    }
+
+    @Override
+    public void onAction(String name, boolean isPressed, float tpf) {
+        if ("ToggleFlashlight".equals(name) && isPressed && battery > 0f) {
+            flashlightOn = !flashlightOn;
+        } else if ("Sprint".equals(name)) {
+            flyCam.setMoveSpeed(isPressed ? sprintSpeed : walkSpeed);
+        }
+    }
+}
