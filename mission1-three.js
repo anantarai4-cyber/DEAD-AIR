@@ -27,7 +27,7 @@ box(scene,-5.8,wallH/2,6.35,5.1,wallH,wallT,paint);box(scene,5.8,wallH/2,6.35,5.
 box(scene,0,4.68,0,17,.25,12.8,paint,false);
 for(let x=-7;x<=7;x+=3.5){box(scene,x,4.52,0,.08,.08,12,metal,false);}
 // interior partition: storage and office
-box(scene,-3.2,1.65,-4.25,.18,3.3,3.7,concrete);box(scene,-3.2,1.65,-1.55,.18,3.3,.9,concrete);
+box(scene,-3.2,1.65,-4.5,.18,3.3,3.0,concrete);box(scene,-3.2,1.65,-1.35,.18,3.3,.9,concrete);
 box(scene,4.8,1.55,-4.6,6.8,3.1,.16,concrete);box(scene,7.9,1.55,-2.6,.16,3.1,4,concrete);
 const windowMat=glass;box(scene,-5.7,2.45,6.16,3.5,1.5,.08,windowMat,false);box(scene,5.7,2.45,6.16,3.5,1.5,.08,windowMat,false);
 for(const x of [-7.4,-4,-1,2,5,7.4]){box(scene,x,4.65,0,.12,.16,12,metal,false)}
@@ -45,7 +45,7 @@ box(scene,-6.1,.55,-3.7,1.3,1.1,1.2,metal);box(scene,-6.1,1.2,-3.7,1.5,.15,1.3,p
 box(scene,6.3,.55,-7.4,1.5,1.1,1.2,metal);box(scene,6.3,1.2,-7.4,1.6,.18,1.3,paint);
 const roof=new THREE.Mesh(new THREE.PlaneGeometry(80,80),new THREE.MeshBasicMaterial({color:0x080e12,side:THREE.DoubleSide}));roof.rotation.x=Math.PI/2;roof.position.y=20;scene.add(roof);
 // puddle mirrors: a few small planar reflections, not a full ray-traced wet surface.
-for(const [x,z,w,h] of [[-5,10,3,1.5],[3,12,4,1.7],[0,-1,3,1.2]]){const r=new Reflector(new THREE.PlaneGeometry(w,h),{clipBias:.003,textureWidth:quality==='high'?1024:512,textureHeight:quality==='high'?1024:512,color:0x66767b});r.rotation.x=-Math.PI/2;r.position.set(x,.055,z);scene.add(r)}
+{const r=new Reflector(new THREE.PlaneGeometry(4,1.8),{clipBias:.003,textureWidth:quality==='high'?1024:512,textureHeight:quality==='high'?1024:512,color:0x66767b});r.rotation.x=-Math.PI/2;r.position.set(2,.055,12);scene.add(r)}
 }
 const flickerLights=[];
 function addItem(type,name,x,y,z){const g=new THREE.Group();g.position.set(x,y,z);scene.add(g);let mesh;
@@ -53,11 +53,11 @@ if(type==='fuse'){mesh=box(g,0,0,0,.42,.16,.16,metal);cylinder(g,-.24,0,0,.09,.0
 if(type==='generator'){box(g,0,.5,0,1.6,1,.9,metal);box(g,0,1.05,0,1.45,.12,.82,paint);cylinder(g,-.45,.48,.48,.18,.18,.08,rubber,16);box(g,.42,.58,.49,.24,.18,.08,emissive,false)}
 if(type==='phone'){box(g,0,.18,0,.65,.22,.42,paint);box(g,0,.33,-.08,.52,.12,.2,metal);const handset=box(g,0,.49,0,.62,.1,.13,rubber);handset.rotation.z=.12;for(let i=0;i<9;i++)cylinder(g,-.2+(i%3)*.2,.31,.14+Math.floor(i/3)*.06,.025,.025,.025,metal,8)}
 if(type==='note'){box(g,0,.03,0,.42,.05,.58,wood,false);for(let i=0;i<4;i++)box(g,0,.06,-.2+i*.12,.3,.008,.012,metal,false)}
-if(type==='exit'){box(g,0,1.45,0,1.3,2.9,.16,wood);box(g,.42,1.4,.11,.06,.06,.05,emissive,false)}
+if(type==='exit'){const door=box(g,0,1.45,0,1.3,2.9,.16,wood);const doorIndex=occluders.indexOf(door);if(doorIndex>=0)occluders.splice(doorIndex,1);box(g,.42,1.4,.11,.06,.06,.05,emissive,false)}
 g.userData={type,name,baseY:y};const light=new THREE.PointLight(type==='phone'?0xff463b:0xffc47a,type==='phone'?1.2:.5,2);light.position.set(0,1,0);g.add(light);state.items.push(g);return g}
 function buildProps(){// storage racks, stock, counter telephone, fuse, note, generator and rear exit
 for(let z=-5.3;z<=-1.8;z+=1.5){box(scene,-6.2,1.65,z,2.7,3.2,.18,metal);for(let y of [.55,1.45,2.35]){box(scene,-6.2,y,z+.18,2.7,.08,.55,wood);for(let i=0;i<5;i++)box(scene,-7.2+i*.5,y+.22,z+.18,.22,.36,.28,paint)}}
-addItem('fuse','Spare fuse',-6.1,.35,-3.8);addItem('generator','Generator switch',6.3,0,-7.4);addItem('phone','Desk telephone',2.1,2.05,-.25);addItem('note','Water-stained note',-1.5,1.95,-.8);addItem('exit','Rear exit',0,0,-6.1);
+addItem('fuse','Spare fuse',-6.1,.35,-3.8);addItem('generator','Generator switch',6.3,0,-4.8);addItem('phone','Desk telephone',2.1,2.05,-.25);addItem('note','Water-stained note',-1.5,1.95,-.8);addItem('exit','Rear exit',0,0,-6.1);
 // ceiling lights and an old fluorescent fixture
 const fixture=box(scene,0,4.35,-1.3,3.2,.12,.35,emissive,false);const warm=new THREE.PointLight(0xffbd82,20,12,1.7);warm.position.set(0,3.9,-1.2);scene.add(warm);
 }
@@ -80,7 +80,7 @@ function note(text,d=4){$('message').textContent=text;clearTimeout(note.timer);n
 function subtitle(text,d=4){$('subtitle').textContent=text;clearTimeout(subtitle.timer);subtitle.timer=setTimeout(()=>$('subtitle').textContent='',d*1000)}
 function setObjective(t){$('objective').textContent=t}
 function save(){try{localStorage.setItem(state.saveKey,JSON.stringify({chapter:0,inventory:state.inventory,health:state.health,battery:state.battery,elapsed:state.elapsed,flags:state.flags}))}catch(e){}}
-function loadSave(){try{const d=JSON.parse(localStorage.getItem(state.saveKey)||'null');if(!d)return false;state.inventory={...state.inventory,...d.inventory};state.health=clamp(d.health||100,1,100);state.battery=clamp(d.battery??100,0,100);state.elapsed=d.elapsed||0;state.flags={...state.flags,...d.flags};if(state.flags.fuse){const it=state.items.find(x=>x.userData.type==='fuse');if(it)it.visible=false}if(state.flags.power){const it=state.items.find(x=>x.userData.type==='generator');if(it)it.visible=false}if(state.flags.phone){const it=state.items.find(x=>x.userData.type==='phone');if(it)it.visible=false}setObjective(state.flags.phone?'Reach the rear exit.':state.flags.power?'Answer the telephone.':state.flags.fuse?'Start the generator.':'Find a spare fuse in the storage room.');return true}catch(e){return false}}
+function loadSave(){try{const d=JSON.parse(localStorage.getItem(state.saveKey)||localStorage.getItem('deadAirSave')||'null');if(!d||('chapter'in d&&d.chapter!==0)){note('YOUR EXISTING CAMPAIGN SAVE IS PRESERVED. THIS PREVIEW CONTAINS MISSION 1 ONLY.');return false;}state.inventory={...state.inventory,...d.inventory};state.health=clamp(d.health||100,1,100);state.battery=clamp(d.battery??100,0,100);state.elapsed=d.elapsed||0;state.flags={...state.flags,...d.flags};if(state.flags.fuse){const it=state.items.find(x=>x.userData.type==='fuse');if(it)it.visible=false}if(state.flags.power){const it=state.items.find(x=>x.userData.type==='generator');if(it)it.visible=false}if(state.flags.phone){const it=state.items.find(x=>x.userData.type==='phone');if(it)it.visible=false}setObjective(state.flags.phone?'Reach the rear exit.':state.flags.power?'Answer the telephone.':state.flags.fuse?'Start the generator.':'Find a spare fuse in the storage room.');return true}catch(e){return false}}
 function begin(continuing=false){state.active=true;state.paused=false;state.done=false;state.elapsed=continuing?state.elapsed:0;state.health=continuing?state.health:100;state.battery=continuing?state.battery:100;state.stamina=100;state.flash=true;state.noise=0;state.inventory=continuing?state.inventory:{fuses:0,keys:0,evidence:0,medkits:1,ammo:6};state.flags=continuing?state.flags:{fuse:false,power:false,phone:false,note:false};if(continuing)loadSave();else{for(const o of state.items)o.visible=true}state.enemy.position.set(5.4,0,-2.8);Object.assign(state.enemy.userData,{state:'idle',memory:0,search:0,patrol:0});player.set(0,1.7,4.3);yaw=0;pitch=0;camera.position.copy(player);$('menu').classList.add('hidden');$('pause').classList.add('hidden');$('ending').classList.add('hidden');$('hud').classList.remove('hidden');if(!continuing)save();makeAudio();if(renderer.domElement.requestPointerLock)renderer.domElement.requestPointerLock();note('BLACKRIDGE GAS — 02:17 AM. THE STORM HAS KNOCKED OUT THE POWER.',5);subtitle('ETHAN… DON’T LET IT HEAR YOU BREATHING.',4)}
 function pause(){state.paused=!state.paused;$('pause').classList.toggle('hidden',!state.paused);if(state.paused&&document.pointerLockElement)document.exitPointerLock();else if(!state.paused)renderer.domElement.requestPointerLock?.()}
 function endMission(){state.done=true;state.active=false;save();$('hud').classList.add('hidden');$('ending').classList.remove('hidden');if(document.pointerLockElement)document.exitPointerLock();tone(240,1,.07)}
