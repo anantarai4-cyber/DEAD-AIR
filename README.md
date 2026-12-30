@@ -1,24 +1,21 @@
 # DEAD AIR — The First Night
 
-A lightweight first-person horror prototype built with **Java 17** and **jMonkeyEngine 3.6.1**. No Unreal Engine is required.
+A first-person horror prototype built with **Java 17** and **jMonkeyEngine 3.6.1**.
 
-## Requirements
-- Windows 10/11
-- Java JDK 17
-- Apache Maven
-- VS Code (Java Extension Pack recommended)
+## Play on Windows
 
-## Run
-Open this repository folder in VS Code, open Terminal in the project directory, then run:
+This is a desktop 3D game, not a browser game. GitHub Pages can show the project website, but it cannot launch the Java game inside the browser.
 
-```powershell
-mvn clean compile
-mvn exec:java
-```
+1. Open the repository's **Actions** tab.
+2. Open the latest successful **Build DEAD AIR** run.
+3. Under **Artifacts**, download **DEAD-AIR-Windows**.
+4. Extract the ZIP file.
+5. Double-click `run.bat`.
 
-The first run downloads the jMonkeyEngine libraries from Maven Central, so internet access is required.
+Java 17 or newer must be installed on the PC. The package includes the game's required libraries.
 
 ## Controls
+
 - WASD — move
 - Mouse — look
 - Left Shift — sprint
@@ -28,6 +25,7 @@ The first run downloads the jMonkeyEngine libraries from Maven Central, so inter
 - Esc — exit
 
 ## Current prototype features
+
 - First-person camera and movement
 - Procedural gas-station environment
 - Low-light scene, moonlight and fog
@@ -37,7 +35,8 @@ The first run downloads the jMonkeyEngine libraries from Maven Central, so inter
 - Watcher activation, detection, chase and caught state
 - Telephone story interaction
 
-## Performance
-The scene uses simple placeholder geometry, 1280x720 resolution, no anti-aliasing and a 60 FPS cap to keep the workload modest on an 8 GB RAM PC. Actual performance also depends on the graphics card and drivers.
+## Development
 
-This is still an early prototype, not a finished realistic game. Character models, animations, sound design, proper physics, save/load and full mission content are not included yet. It has not been tested on your PC. If Maven reports an error, send the complete error text or a screenshot.
+The repository is built automatically by GitHub Actions using Java 17 and Maven. Each successful main-branch build uploads a downloadable Windows package as a workflow artifact.
+
+The game is an early prototype, not a finished realistic game. Character models, animations, sound design, proper physics, save/load and full mission content are not included yet. Performance depends on the PC's graphics hardware and drivers.
