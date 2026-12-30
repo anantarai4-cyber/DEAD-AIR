@@ -1,0 +1,10 @@
+{
+  "name": "DEAD AIR — Survival Horror",
+  "short_name": "DEAD AIR",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#030405",
+  "theme_color": "#050607",
+  "orientation": "any",
+  "description": "A first-person psychological survival horror game."
+}
