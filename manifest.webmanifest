@@ -6,5 +6,13 @@
   "background_color": "#030405",
   "theme_color": "#050607",
   "orientation": "any",
-  "description": "A first-person psychological survival horror game."
+  "description": "A first-person psychological survival horror game.",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
 }
