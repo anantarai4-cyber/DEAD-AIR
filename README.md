@@ -8,7 +8,7 @@ A first-person psychological survival-horror game set in Blackridge, Pennsylvani
 
 https://anantarai4-cyber.github.io/DEAD-AIR/
 
-Open the link in a modern desktop browser. Click **Begin Night**, then click the game view if the mouse is not captured.
+Open the link in a modern desktop or mobile browser. On PC, click **Begin Night** and use keyboard/mouse. On phones/tablets, use the left joystick to move, drag the right side to look, and use the on-screen action buttons. Add the page to your home screen where your browser offers installation.
 
 ## Campaign
 
@@ -38,6 +38,13 @@ Collect evidence, solve mission objectives, avoid the pursuer and decide the fat
 | Tab | Inventory |
 | Esc | Pause / resume |
 
+### Mobile controls
+
+- Left virtual joystick: move and strafe.
+- Drag the right side of the screen: look around.
+- On-screen buttons: interact, flashlight, crouch, sprint and medkit.
+- Supports portrait menus and landscape gameplay; landscape is recommended.
+
 ## Features
 
 - Nine connected story missions with mission-specific locations, objectives and dialogue.
@@ -46,7 +53,7 @@ Collect evidence, solve mission objectives, avoid the pursuer and decide the fat
 - Flashlight battery, stamina, health, stealth and impact feedback.
 - Procedural atmosphere: fog-like depth falloff, vignette, grain, wet-floor highlights, flashlight shafts, dust and rim-lit enemy silhouette.
 - Browser checkpoint save after each completed mission, with Continue from the title screen.
-- Desktop and touch interaction support.
+- Responsive PC, tablet and phone layouts with dedicated touch controls.
 
 ## Technical notes
 
