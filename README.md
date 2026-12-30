@@ -31,7 +31,7 @@ Collect evidence, solve mission objectives, avoid the pursuer and decide the fat
 | W A S D | Move |
 | Mouse | Look |
 | Shift | Sprint (uses stamina and makes noise) |
-| Ctrl | Crouch (helps avoid detection) |
+| C | Crouch (helps avoid detection) |
 | E | Interact |
 | F | Toggle flashlight |
 | H | Use medkit |
