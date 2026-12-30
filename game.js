@@ -23,15 +23,15 @@ function makeWorld(level=0){
  map=maps[level].map(r=>r.split(''));sprites=[];items=[];flags={fuse:false,key:false,power:false,phone:false,escaped:false};doorOpen=false;enemy=null;
  const add=(x,y,type,name,extra={})=>items.push({x,y,type,name,used:false,...extra});
  if(level===0){
-  add(4.5,10.5,'fuse','Spare fuse');add(15.5,3.5,'phone','Desk telephone');add(15.5,10.5,'switch','Generator switch');add(2.5,12.5,'exit','Rear exit');add(8.5,8.5,'note','Water-stained note');
+  add(4.5,10.5,'fuse','Spare fuse');add(15.5,3.5,'phone','Desk telephone');add(10.5,8.5,'switch','Generator switch');add(2.5,12.5,'exit','Rear exit');add(8.5,8.5,'note','Water-stained note');
   sprites.push({x:10.5,y:4.5,type:'pump',scale:1.5});
   setObjective('Find a spare fuse in the back storage room.');
  }else if(level===1){
-  add(3.5,3.5,'key','Storage key');add(15.5,11.5,'phone','Wall telephone');add(17.5,2.5,'exit','Street door');
+  add(9.5,2.5,'key','Storage key');add(15.5,11.5,'phone','Wall telephone');add(17.5,2.5,'exit','Street door');
   sprites.push({x:10.5,y:7.5,type:'shadow'});
   setObjective('Search the silent district for the house key.');
  }else{
-  add(16.5,3.5,'exit','Tunnel exit');add(4.5,11.5,'note','Project Echo file');
+  add(17.5,2.5,'exit','Tunnel exit');add(4.5,11.5,'note','Project Echo file');
   sprites.push({x:10.5,y:7.5,type:'shadow'});
   setObjective('Reach the service tunnel exit.');
  }
