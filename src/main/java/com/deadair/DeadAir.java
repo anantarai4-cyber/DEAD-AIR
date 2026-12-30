@@ -4,6 +4,8 @@ import com.jme3.app.SimpleApplication;
 import com.jme3.input.KeyInput;
 import com.jme3.input.controls.ActionListener;
 import com.jme3.input.controls.KeyTrigger;
+import com.jme3.collision.CollisionResults;
+import com.jme3.math.Ray;
 import com.jme3.light.AmbientLight;
 import com.jme3.light.DirectionalLight;
 import com.jme3.light.SpotLight;
@@ -27,6 +29,11 @@ public class DeadAir extends SimpleApplication implements ActionListener {
     private float battery = 100f;
     private float walkSpeed = 4.0f;
     private float sprintSpeed = 7.0f;
+    private com.jme3.font.BitmapText hud;
+    private Geometry phone;
+    private Geometry watcher;
+    private boolean watcherAwake = false;
+    private String objective = "OBJECTIVE: Find the ringing telephone";
 
     public static void main(String[] args) {
         DeadAir app = new DeadAir();
@@ -51,16 +58,17 @@ public class DeadAir extends SimpleApplication implements ActionListener {
 
         addLighting();
         buildGasStationScene();
+        buildInteriorAndStoryObjects();
         addFog();
         addFlashlight();
         setupInput();
 
         guiFont = assetManager.loadFont("Interface/Fonts/Default.fnt");
         guiNode.detachAllChildren();
-        com.jme3.font.BitmapText hud = new com.jme3.font.BitmapText(guiFont);
+        hud = new com.jme3.font.BitmapText(guiFont);
         hud.setSize(guiFont.getCharSet().getRenderedSize() * 1.15f);
         hud.setColor(new ColorRGBA(0.8f, 0.85f, 0.9f, 0.9f));
-        hud.setText("DEAD AIR  |  BLACKRIDGE, 02:17 AM\nWASD: Move   Mouse: Look   Shift: Sprint   F: Flashlight");
+        hud.setText("DEAD AIR  |  BLACKRIDGE, 02:17 AM\nWASD Move | Shift Sprint | F Flashlight | E Interact\n" + objective);
         hud.setLocalTranslation(18, cam.getHeight() - 18, 0);
         guiNode.attachChild(hud);
     }
@@ -112,6 +120,57 @@ public class DeadAir extends SimpleApplication implements ActionListener {
         }
     }
 
+
+    private void buildInteriorAndStoryObjects() {
+        Material interior = material(new ColorRGBA(0.075f, 0.082f, 0.085f, 1f));
+        Material wood = material(new ColorRGBA(0.16f, 0.105f, 0.065f, 1f));
+        Material phoneMat = material(new ColorRGBA(0.025f, 0.03f, 0.035f, 1f));
+        Material watcherMat = material(new ColorRGBA(0.008f, 0.01f, 0.014f, 1f));
+        addBox("Shop counter", new Vector3f(0, 1.15f, -10), new Vector3f(4.5f, 1.15f, 0.65f), wood);
+        addBox("Back shelf", new Vector3f(-7.5f, 2.0f, -16.2f), new Vector3f(0.45f, 2.0f, 0.5f), interior);
+        addBox("Side shelf", new Vector3f(7.5f, 2.0f, -16.2f), new Vector3f(0.45f, 2.0f, 0.5f), interior);
+        phone = new Geometry("Ringing telephone", new Box(0.22f, 0.12f, 0.18f));
+        phone.setMaterial(phoneMat);
+        phone.setLocalTranslation(0, 2.45f, -10f);
+        phone.setUserData("interactable", "telephone");
+        rootNode.attachChild(phone);
+        watcher = new Geometry("The Watcher", new Box(0.42f, 1.0f, 0.25f));
+        watcher.setMaterial(watcherMat);
+        watcher.setLocalTranslation(0, 1.0f, -29f);
+        rootNode.attachChild(watcher);
+        watcher.setCullHint(Geometry.CullHint.Always);
+    }
+
+    private void interact() {
+        Ray ray = new Ray(cam.getLocation(), cam.getDirection());
+        ray.setLimit(4.0f);
+        CollisionResults hits = new CollisionResults();
+        rootNode.collideWith(ray, hits);
+        if (hits.size() == 0) {
+            objective = "OBJECTIVE: Nothing close enough to interact with";
+        } else {
+            Geometry hit = hits.getClosestCollision().getGeometry();
+            String target = hit.getUserData("interactable");
+            if ("telephone".equals(target)) {
+                watcherAwake = true;
+                watcher.setCullHint(Geometry.CullHint.Inherit);
+                objective = "UNKNOWN VOICE: Ethan... don't turn around.";
+                phone.setUserData("interactable", "answered");
+            } else if ("answered".equals(target)) {
+                objective = "The line is dead. Something is moving outside.";
+            } else {
+                objective = "OBJECTIVE: Find the ringing telephone";
+            }
+        }
+        refreshHud();
+    }
+
+    private void refreshHud() {
+        if (hud != null) {
+            hud.setText("DEAD AIR  |  BLACKRIDGE, 02:17 AM\nWASD Move | Shift Sprint | F Flashlight | E Interact\n" + objective);
+        }
+    }
+
     private Material material(ColorRGBA color) {
         Material m = new Material(assetManager, "Common/MatDefs/Light/Lighting.j3md");
         m.setBoolean("UseMaterialColors", true);
@@ -153,11 +212,24 @@ public class DeadAir extends SimpleApplication implements ActionListener {
     private void setupInput() {
         inputManager.addMapping("ToggleFlashlight", new KeyTrigger(KeyInput.KEY_F));
         inputManager.addMapping("Sprint", new KeyTrigger(KeyInput.KEY_LSHIFT));
-        inputManager.addListener(this, "ToggleFlashlight", "Sprint");
+        inputManager.addMapping("Interact", new KeyTrigger(KeyInput.KEY_E));
+        inputManager.addListener(this, "ToggleFlashlight", "Sprint", "Interact");
     }
 
     @Override
     public void simpleUpdate(float tpf) {
+        if (watcherAwake && watcher != null) {
+            Vector3f toPlayer = cam.getLocation().subtract(watcher.getLocalTranslation());
+            toPlayer.y = 0f;
+            if (toPlayer.lengthSquared() > 0.01f) {
+                toPlayer.normalizeLocal().multLocal(tpf * 0.75f);
+                watcher.move(toPlayer);
+            }
+            if (cam.getLocation().distance(watcher.getLocalTranslation()) < 5f) {
+                objective = "THE WATCHER IS CLOSE. GET OUT.";
+                refreshHud();
+            }
+        }
         if (flashlight != null) {
             flashlight.setPosition(cam.getLocation());
             flashlight.setDirection(cam.getDirection());
@@ -173,6 +245,8 @@ public class DeadAir extends SimpleApplication implements ActionListener {
     public void onAction(String name, boolean isPressed, float tpf) {
         if ("ToggleFlashlight".equals(name) && isPressed && battery > 0f) {
             flashlightOn = !flashlightOn;
+        } else if ("Interact".equals(name) && isPressed) {
+            interact();
         } else if ("Sprint".equals(name)) {
             flyCam.setMoveSpeed(isPressed ? sprintSpeed : walkSpeed);
         }
