@@ -4,6 +4,8 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#050607"><title>DEAD AIR — Nine Mission Campaign</title>
 <link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 </head>
 <body>
 <main id="game-shell">
@@ -25,7 +27,11 @@
  <div class="bottomleft"><div class="meter"><span>FLASHLIGHT</span><div><i id="batterybar"></i></div><b id="battery">100%</b></div><div id="status">YOU ARE ALONE</div></div>
  <div id="crosshair">+</div><div id="prompt"></div><div id="message"></div>
  <div id="subtitle"></div><div id="damage"></div>
- <button id="touch-interact" class="hidden">INTERACT</button>
+ <div id="mobile-controls" class="hidden" aria-label="Touch controls">
+ <div id="move-pad" class="move-pad" aria-label="Movement joystick"><div id="move-knob"></div></div>
+ <div class="touch-actions"><button id="touch-look" class="touch-action">LOOK</button><button id="touch-interact" class="touch-action hidden">INTERACT</button><button id="touch-flash" class="touch-action">LIGHT</button><button id="touch-crouch" class="touch-action">CROUCH</button><button id="touch-run" class="touch-action">RUN</button><button id="touch-heal" class="touch-action">HEAL</button></div>
+ <div class="look-hint">DRAG RIGHT SIDE TO LOOK</div>
+ </div>
 </div>
 </main>
 <script src="game.js"></script>
